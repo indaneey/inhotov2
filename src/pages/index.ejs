@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+	<!-- <meta name="viewport" content="width=device-width, initial-scale=1.0"> -->
+	<meta name="viewport" content="user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0, width=device-width"> 
+	<!-- <meta http-equiv="Content-Security-Policy" content="default-src 'self' data: gap: cdvfile: https://ssl.gstatic.com 'unsafe-eval'; style-src 'self' 'unsafe-inline'; media-src *"> -->
+	<title>Document</title>
+	<meta name="color-scheme" content="light dark" />
+	<link rel="stylesheet" href="../css/css/style.css">
+	<link rel="stylesheet" href="../css/css/all.css">
+	<link rel="stylesheet" href="../css/custom_css/nano.min.css">
+	<link rel="stylesheet" href="../css/grapick.min.css">
+	<link rel="stylesheet" href="../css/dragula.min.css">
+	
+	<!-- Shared External Resources (Consolidated) -->
+	<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.3/css/all.min.css" rel="stylesheet" />
+	<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+
+	<script defer src="../scripts/jquery.min.js"></script>
+	<script defer src="../scripts/FileSaver.min.js"></script>
+	<script defer src="../scripts/dragula.min.js"></script>
+	<script defer src="../scripts/masonry.pkgd.min.js"></script>
+	<script defer src="../../cordova.js"></script>
+
+	<script>
+		const env = JSON.parse('<%- JSON.stringify(config) %>' || '{}')
+		const app = '<%- app %>'
+		//CONERT ENV TO JSON
+	</script>
+
+	
+</head>
+<body>
+    <div class="wrapper">
+		<%- include('../components/appLoader.ejs') %>
+		<%- include('../components/templates.ejs') %>
+		<%- include('../components/profile.ejs') %>
+		<%- include('../components/favorites.ejs') %>
+		<%- include('../components/home.ejs') %>
+		<%- include('../components/categories.ejs') %>
+		<%- include('../components/premium.ejs') %>
+		<%- include('../components/onboarding.ejs') %>
+		
+		<div class="toolbar_container">
+			<div class="toolBar">
+				<div class="toolBar-left">
+					<a href="#" class="btn homepage-btn" data-page="homepage">
+						<i class="mdi mdi-home-variant-outline"></i>
+					</a>
+					<i id="create_project_btn" class="mdi mdi-open-in-new btn"></i>
+				</div>
+				<div style="display: inline-flex;">
+					<!-- <input type="range" name="" min="0.2" max="3" step="0.1" value="1" id="zoomCanvas"> -->
+					<div class="mainTools">
+						
+						<% if(app == 'main'){ %>
+							<i id="layerIcon" class="mdi mdi-layers-outline btn" tabIndex="0"></i>			
+						<% } %>
+						<i id="undo-btn" class="mdi mdi-undo-variant btn"></i>
+						<i id="redo-btn" class="mdi mdi-undo-variant btn" style="transform: rotate(180deg);"></i>
+					
+
+					</div>
+					<div class="saveBtn btn">
+						<span class="mdi mdi-file-download-outline"></span>
+					</div>
+				</div>				
+			</div>
+			<div class="second_toolbar">
+				<span id="export-group-btn" class="btn"><i class="mdi mdi-export"></i>Export</span>
+				<!-- <span id="import-group-btn" class="btn"><i class="mdi mdi-import"></i>Import</span> -->
+				<span id="ungroup-btn" class="btn"><i class="mdi mdi-ungroup"></i>Ungroup</span>
+				<span id="group-btn" class=""> <div id="group-mode-btn" class="1 btn"><i class="mdi mdi-group"></i>Component mode</div> <div id="group-mode-actions" class="2"> <span id="group-mode-cancel-btn" class="btn"><i class="mdi mdi-cancel"></i>Cancel</span> <span class="btn" id="group-mode-save-btn"><i class="mdi mdi-check"></i>Create group</span> </div> </span>
+			</div>
+			
+		</div>
+
+        <div id="canvasMain">
+			<div class="canvas_frame">
+				
+				<canvas id="c" width="1000" height="1300"></canvas>	
+				<!-- Loader element -->
+                <div class="loader" id="templateLoader" style="display: none;">
+					<span>
+						<i class="mdi mdi-loading mdi-spin"></i> <span class="loader-text"> Loading template... </span>
+					</span>
+					<img src="" alt="">
+					<div class="abortTemplateRequestContainer">
+						<button class="btn app-btn cancel-uploading-template-btn">
+							<i class="mdi mdi-cancel"></i> Cancel
+						</button>
+						<span class="abort-info">
+							Still working on it! Click 'Cancel' if you need to stop.
+						</span>
+					</div>
+                </div>
+			</div>
+			<div class="controllersPanel">
+
+			</div>
+			<div class="sideBar_container">
+				
+			</div>
+		</div>
+		<div class="clip_canvas_container">
+			<div class="clip_container">
+				<canvas id="clip_canvas" width="400" height="600"></canvas>	
+				<div class="scale_image">
+					<i class="mdi mdi-magnify-plus-outline"></i>
+					<input type="range" id="clip_scale_range" min="0.5" max="3" step="0.1" value="1">
+					<i class="mdi mdi-magnify-minus-outline"></i>
+				</div>
+				<div class="clip_btn">
+					<span>
+						<button id="clip_close_btn" class="btn"><i class="mdi mdi-close"></i></button>
+						<button id="clip_change_image_btn" class="btn"><i class="mdi mdi-image"></i>Change image</button>
+					</span>
+					<button id="clip_save_btn" class="btn">Save</button>
+				</div>
+			</div>
+		</div>
+		<div class="appDetails">
+			<div class="modifyContainer">
+				<div class="modifyBar">
+					<div id="uploadImageIcon" class="btn" title="Upload image">
+						<i data-toggle="tooltip" data-placement="top" class="mdi mdi-image-outline"></i>
+						<label for="uploadImageIcon">Image</label>
+					</div>
+					<div id="addTextIcon" class="btn"  title="Add text" >
+						<i data-toggle="tooltip" data-placement="top" class="mdi mdi-format-text"></i>
+						<label for="addTextIcon">Text</label>
+					</div>
+					<!-- <div id="addShapes" class="btn" title="Shapes">
+						<i data-toggle="tooltip" data-placement="top"  class="mdi mdi-shape-outline"></i>
+						<label for="">Shapes</label>
+					</div> -->
+					<div id="addStickers" class="btn" title="Stickers">
+						<i data-toggle="tooltip" data-placement="top" class="mdi mdi-sticker-emoji"></i>
+						<label for="">Stickers</label>
+					</div>
+					<div id="addElements" class="btn" title="Elements">
+						<i data-toggle="tooltip" data-placement="top"  class="mdi mdi-select-group"></i>
+						<label for="">Components</label>
+					</div>
+					<div id="addBackgrounds" class="btn" title="Backgrounds">
+						<i data-toggle="tooltip" data-placement="top" class="mdi mdi-aspect-ratio"></i>
+						<label for="">Background</label>
+					</div>
+					<!-- <div id="addTools" class="btn" title="Extensions">
+						<i data-toggle="tooltip" data-placement="top"  class="mdi mdi-toy-brick-outline"></i>
+						<label for="">Extensions</label>
+					</div> -->
+					
+					<% if(app == 'main') { %>
+						<!-- <div class="btn">
+							<i data-toggle="tooltip" data-placement="top" title="Change position" id="userSlideBtn" class="fas fa-sliders-h"></i>
+							<label for="">Graphics</label>
+						</div>
+						<div class="btn">
+							<i data-toggle="tooltip" data-placement="top" title="Change position" id="userSlideBtn" class="fas fa-scalpel-path"></i>
+							<label for="">Path</label>
+						</div>
+						<div class="btn">
+							<i data-toggle="tooltip" data-placement="top" title="Change position" id="userSlideBtn" class="fas fa-sliders-h"></i>
+							<label for="">Effect</label>
+						</div>
+						<div class="btn">
+							<i data-toggle="tooltip" data-placement="top" title="Change position" id="userSlideBtn" class="fas fa-smile"></i>
+							<label for="">Emojis</label>
+						</div>
+						<div class="btn">
+							<i data-toggle="tooltip" data-placement="top" title="Change position" id="userSlideBtn" class="fas fa-sliders-h"></i>
+							<label for="">Ovaley</label>
+						</div>
+						<div class="btn">
+							<i data-toggle="tooltip" data-placement="top" title="Change position" id="userSlideBtn" class="fas fa-paint-brush"></i>
+							<label for="">Brush</label>
+						</div>
+						<div class="btn">
+							<i data-toggle="tooltip" data-placement="top" title="Change position" id="userSlideBtn" class="fas fa-sliders-h"></i>
+							<label for="">Lens_Flare</label>
+						</div>
+						<div class="btn">
+							<i data-toggle="tooltip" data-placement="top" title="Change position" id="userSlideBtn" class="fas fa-sliders-h"></i>
+							<label for="">Text_Brush</label>
+						</div> -->
+					<% } %>
+					
+				</div>
+				<div class="quick-menu">
+					<div class="quick-elements">
+						<span class="quick-texts-btn btn" title="Quick Texts">
+							<i class="mdi mdi-text-recognition"></i>
+						</span>
+						<span class="quick-images-btn btn" title="Quick Images">
+							<i class="mdi mdi-image-multiple-outline"></i>
+						</span>
+					</div>
+
+					<!-- ZOOM & PAN CONTROLS -->
+					<div class="zoom-pan-controls">
+						<span id="btn-pan-lock" onclick="togglePanMode()" class="btn pan-controls" title="Lock/Pan">
+							<i class="mdi mdi-lock-open-variant"></i> 
+						</span>
+						<div class="zoom-controls" style="display: flex; gap: 10px;">
+							<i id="btn-zoom-out" onclick="zoomOut()" class="mdi mdi-magnify-minus-outline btn"></i>
+							<i id="btn-zoom-in" onclick="zoomIn()" class="mdi mdi-magnify-plus-outline btn"></i>
+						</div>
+					</div>
+					
+				</div>
+			</div>
+
+			
+			
+			<div style="display: none;" class="fontContainer">
+				<div class="objectProperties">
+								
+				</div>
+				<hr>
+				<div class="objectPropertiesValues">
+					
+				</div>
+			</div>
+
+			<div class="layersContainer">
+				<div class="layerlistContainer">
+					<!-- <span class="layerhide"><i  class="fas fa-eye"></i></span>
+					<span class="layerthumbnail"><img style="width: 80%; height: 80%;" src="./assets/author.png" alt=""></span>
+					<span class="layername">Image</span>
+					<span class="layermenu"><i  class="fas fa-ellipsis-v"></i></span>
+					<span class="layerlock"><i  class="fas fa-lock-open"></i></span>
+					<span class="layerdrag"><i  class="fas fa-sort-alt"></i></span> -->
+				</div>
+				<small><i  class="fas fa-hand-pointer"></i> Hold Layer and Drag.</small>
+			</div>
+			<div style="display: none;" class="panel">
+				<span class="cancel_panel_container">
+					<span class="cancel_panel_header_icon">
+					</span>
+					<i id="cancel_panel_button" class="fas fa-window-close"></i>
+				</span>
+				<div class="property-panel">
+					<div class="shape_container">
+						<div class="primitties_container">
+							<span class="polygon">
+								<svg id="polygon" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><g><path d="m128.569 31-128.569 225 128.569 225h254.862l128.569-225-128.569-225z"/></g></svg>
+							</span>
+							<span class="circle">
+								<svg id="circle" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"> <g><path d="M256,0C114.837,0,0,114.837,0,256s114.837,256,256,256s256-114.837,256-256S397.163,0,256,0z"/></g></svg>
+							</span>
+							<span class="rect">
+								<svg id="rect" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg"><g><g><path d="m501.333 96h-490.666c-5.888 0-10.667 4.779-10.667 10.667v298.667c0 5.887 4.779 10.666 10.667 10.666h490.667c5.888 0 10.667-4.779 10.667-10.667v-298.666c-.001-5.888-4.78-10.667-10.668-10.667z"/></g></g><g/><g/><g/><g/><g/><g/><g/><g/><g/><g/><g/><g/><g/><g/><g/></svg>
+							</span>
+							<span class="triangle">
+								<svg id="triangle" viewBox="0 0 511.509 511.509" xmlns="http://www.w3.org/2000/svg"><g><g><path d="m498.675 493.845-233.515-488.277c-3.541-7.424-15.701-7.424-19.243 0l-234.666 490.667c-1.579 3.307-1.344 7.189.597 10.283s5.355 4.992 9.024 4.992h469.76c5.888 0 10.667-4.779 10.667-10.667 0-2.667-.982-5.12-2.624-6.998z"/></g></g><g/><g/><g/><g/><g/><g/><g/><g/><g/><g/><g/><g/><g/><g/><g/></svg>
+							</span>
+							<span class="ellipse">
+								<svg id="ellipse" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><g><path d="M256,51C117.03,51,0,140.526,0,256s117.035,205,256,205c138.97,0,256-89.526,256-205S394.965,51,256,51z"/></g></svg>
+							</span>
+							<span class="line">
+								<svg id="line" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 41.495 41.495"><path d="M0.322,1.905c-0.429-0.429-0.429-1.143,0-1.571c0.444-0.444,1.143-0.444,1.587,0l39.252,39.253c0.444,0.444,0.444,1.143,0,1.587c-0.429,0.429-1.143,0.429-1.571,0L0.322,1.905z"/></g></svg>
+							</span>
+						</div>
+						<div class="shapes_wrapper">
+							<div class="shapes_categories">
+								<span class="shape_category">
+									Geometries
+								</span>
+								<span class="shape_category">
+									Lines
+								</span>
+								<span class="shape_category">
+									Stars
+								</span>
+							</div>
+							<div class="shapes_list">
+								<span class="shape">
+								</span>
+							</div>
+						</div>						
+					</div>
+				</div>
+			</div>
+			
+	
+			<div hidden class="easySetupPhone">
+				<button class="easySetupPhoneBtn">Quick Edit</button>
+				<p style="font-size: 11px; color: rgb(41, 41, 41); margin-top: 6px;">Use this quick-edit to quickly customise text.</p>
+				<div class="textContainerPhone">
+					
+				</div>
+			</div>
+			<button hidden id="btn">Load Template</button>
+			<input hidden type="file" name="loadtemplate" id="templateloader">
+		</div>
+		<input hidden type="file" name="loadtemplate" id="file" accept="image/x-png,image/gif,image/jpeg,image/jpg">
+
+    </div>
+	<script src="../scripts/fabric_5_3_0.min.js"></script>
+    <!-- <script src="../scripts/fabric.min.js"></script> -->
+    <!-- <script src="../scripts/fabric_with_gestures.min.js"></script> -->
+    <script src="../scripts/grapick.min.js"></script>
+    <script src="../scripts/image-blob-reduce.min.js"></script>
+
+	<script>
+
+		
+		var myCanvas = document.getElementById('c')
+		var canvasDiv = document.querySelector('#canvasDiv')
+		var canvasMain = document.querySelector('#canvasMain')
+		var canvasWidth = '<%- config.dimension?.width || 1000 %>';
+		var canvasHeight = '<%- config.dimension?.height || 1000 %>';
+		// console.log(canvasWidth);
+		myCanvas.width = canvasWidth
+		myCanvas.height = canvasHeight
+
+		// DETECT ANDROID TO DISABLE RETINA SCALING FOR PERFORMANCE
+		var isAndroid = typeof cordova !== "undefined" && cordova.platformId === 'android';
+
+		var canvas = new fabric.Canvas('c', {
+			// backgroundColor: '#005835',
+			// centeredScaling: true,
+			enableRetinaScaling: true, // Disable retina scaling on Android to prevent GPU ANR
+			// perPixelTargetFind: true,
+			preserveObjectStacking: true,
+			selection: false,
+			allowTouchScrolling: true,
+			stopContextMenu: true,
+			containerClass: 'canvas-container',
+			// height: window.innerHeight <= 768 ? window.innerHeight : window.innerHeight - 100,
+			// width: window.innerWidth <= 768 ? window.innerWidth : window.innerWidth - 300,
+		})
+
+		var clip_canvas = new fabric.Canvas('clip_canvas', {
+			backgroundColor: '#005835',
+			centeredScaling: true,
+			enableRetinaScaling: !isAndroid, // Disable retina scaling on Android
+			preserveObjectStacking: true,
+			allowTouchScrolling: true,
+			stopContextMenu: true,
+			selection: false,     
+		})
+		// fabric.Canvas.prototype.backgroundColor = '#005835';
+
+		fabric.Object.prototype.transparentCorners = false;
+		fabric.Object.prototype.cornerColor = "transparent";
+		fabric.Object.prototype.cornerStyle = "rect";
+		fabric.Object.prototype.padding = 1;
+		fabric.Object.prototype.borderColor = "gray";
+		fabric.Object.prototype.cornerSize =
+		fabric.Object.prototype.touchCornerSize = 20;
+		fabric.Object.prototype.objectCaching = true
+		fabric.Object.prototype.noScaleCache = true;
+		fabric.Object.prototype.ownCaching = false;
+
+
+		//Mobile touch scroll enable
+		function enable_scroll_touch() {
+		var defaultOnTouchStartHandler = fabric.Canvas.prototype._onTouchStart;
+		fabric.util.object.extend(fabric.Canvas.prototype, {
+			_onTouchStart: function (e) {
+			var target = this.findTarget(e);
+			console.log(target)
+			// if allowTouchScrolling is enabled, no object was at the
+			// the touch position and we're not in drawing mode, then
+			// let the event skip the fabricjs canvas and do default
+			// behavior
+			if (this.allowTouchScrolling && !target || target.selectable == false && !this.isDrawingMode) {
+				// returning here should allow the event to propagate and be handled
+				// normally by the browser
+				return;
+			}
+
+			// otherwise call the default behavior
+			defaultOnTouchStartHandler.call(this, e);
+			},
+		});
+		}
+		enable_scroll_touch();
+		//________________END Mobile touch scroll enable
+
+
+				// var container = document.getElementsByTagName('canvas')[0]
+				// container.style.maxWidth = '100%'
+				// container.style.maxHeight = '100%'
+
+				// var container1 = document.getElementsByTagName('canvas')[1]
+				// container1.style.maxWidth = '100%'
+				// container1.style.maxHeight = '100%'
+				// container.parentElement.style.maxWidth = '100%'
+				// container.parentElement.style.maxHeight = '100%'
+				// container.parentElement.style.transform = 'scale(1)'
+				// container.parentElement.style.objectFit = 'cover'
+			
+
+				var getWidthTotal;
+				var getHeightTotal;
+				var totalReduceWidth;
+				var totalHeight;
+				var totalReduceHeight;
+				var totalWidth;
+			
+				function getWidth(){
+					var total = myCanvas.width / myCanvas.height * 95
+					if(total > 90){
+						totalReduceWidth = total - 90
+						totalHeight =  getHeightTotal
+						getWidthTotal = 90
+						return total = 90
+					}
+					else{
+						totalHeight =  getHeightTotal
+						getWidthTotal = total
+						console.log(total)
+						return total
+						
+					}
+				}
+				function getHeight(){
+					var total = myCanvas.height / myCanvas.width * 95
+					if(total > 90){
+						totalReduceHeight = total - 90
+						totalWidth =  getWidthTotal
+						getHeightTotal = 90
+						return total = 90
+					}
+					else{
+						totalWidth =  getWidthTotal
+						getHeightTotal = total
+						return total
+						
+					}
+				}
+				// getHeight()
+				// getWidth()
+				function getTotalDimension(){
+					if(getHeightTotal > getWidthTotal){
+						console.log('Height is greater')
+						canvasDiv.style.maxWidth = `${getWidthTotal}vw`
+						canvasDiv.style.maxHeight = `${totalHeight}vw`
+					}
+					else if(getWidthTotal > getHeightTotal){
+						console.log('Width is greater')
+						canvasDiv.style.maxWidth = `${totalWidth}vw`
+						canvasDiv.style.maxHeight = `${getHeightTotal}vw`
+					}
+					else{
+						canvasDiv.style.maxWidth = `${85}vw`
+						canvasDiv.style.maxHeight = `${85}vw`
+					}
+				}
+				// getTotalDimension()
+
+		//Auto-scale function when canvas state is change
+		const inner_canvas = document.getElementsByTagName("canvas")[0];
+		const outer_canvas = document.getElementsByTagName("canvas")[1];
+
+		function resizeCanvas() {
+			const outerCanvasContainer = document.querySelector(".canvas_frame");
+			var myCanvas = document.getElementById("c");
+
+			var lower_canvas = document.getElementsByTagName("canvas")[0];
+			var upper_canvas = document.getElementsByTagName("canvas")[1];
+			var fabric_canvas_wrapper = document.querySelector(".canvas_frame");
+			var canvas_container = document.querySelector(".canvas-container");
+
+			var scale = Math.max(canvas.getWidth() / 500, canvas.getHeight() / 500);
+			const ratio = canvas.getWidth() / canvas.getHeight();
+
+			var origin = {
+				x: (canvas.getWidth() - 500) * scale,
+				y: (canvas.getHeight() - 500) * scale,
+			};
+
+			//GET VIEWPORT WIDTH
+			var viewportWidth = window.innerWidth - 50;
+			//IF VIEWPORT WIDTH IS LESS THAN 768 THEN SET WIDTH TO 100%
+			if (viewportWidth <= 650) {
+				lower_canvas.style.maxWidth = `${viewportWidth}px`;
+				upper_canvas.style.maxWidth = `${viewportWidth}px`;
+				lower_canvas.style.maxHeight = `${viewportWidth / ratio}px`;
+				upper_canvas.style.maxHeight = `${viewportWidth / ratio}px`;
+				canvas_container.style.maxHeight = `${viewportWidth / ratio}px`;
+				canvas_container.style.maxWidth = `${viewportWidth}px`;
+
+				lower_canvas.style.width = `${viewportWidth}px`;
+				upper_canvas.style.width = `${viewportWidth}px`;
+				lower_canvas.style.height = `${viewportWidth / ratio}px`;
+				upper_canvas.style.height = `${viewportWidth / ratio}px`;
+				canvas_container.style.height = `${viewportWidth / ratio}px`;
+				canvas_container.style.width = `${viewportWidth}px`;
+
+			}
+			else {
+				let max_width = 730;
+				let width = 500;
+				lower_canvas.style.maxWidth = `${max_width}px`;
+				upper_canvas.style.maxWidth = `${max_width}px`;
+				lower_canvas.style.maxHeight = `${max_width / ratio}px`;
+				upper_canvas.style.maxHeight = `${max_width / ratio}px`;
+				canvas_container.style.maxHeight = `${max_width / ratio}px`;
+				canvas_container.style.maxWidth = `${max_width}px`;
+
+				lower_canvas.style.width = `${width}px`;
+				upper_canvas.style.width = `${width}px`;
+				lower_canvas.style.height = `${width / ratio}px`;
+				upper_canvas.style.height = `${width / ratio}px`;
+				canvas_container.style.height = `${width / ratio}px`;
+				canvas_container.style.width = `${width}px`;
+
+
+
+				// upper_canvas.style.maxWidth = `${fabric_canvas_wrapper.clientWidth}px`;
+				// lower_canvas.style.maxHeight = `${fabric_canvas_wrapper.clientWidth / ratio}px`;
+				// upper_canvas.style.maxHeight = `${fabric_canvas_wrapper.clientWidth / ratio}px`;
+				// canvas_container.style.maxHeight = `${fabric_canvas_wrapper.clientWidth / ratio}px`;
+				// canvas_container.style.maxWidth = `${fabric_canvas_wrapper.clientWidth}px`;
+
+				// lower_canvas.style.width = `${fabric_canvas_wrapper.clientWidth}px`;
+				// upper_canvas.style.width = `${fabric_canvas_wrapper.clientWidth}px`;
+				// lower_canvas.style.height = `${fabric_canvas_wrapper.clientWidth / ratio}px`;
+				// upper_canvas.style.height = `${fabric_canvas_wrapper.clientWidth / ratio}px`;
+				// canvas_container.style.height = `${fabric_canvas_wrapper.clientWidth / ratio}px`;
+				// canvas_container.style.width = `${fabric_canvas_wrapper.clientWidth}px`;
+
+
+			}
+
+			// lower_canvas.style.maxWidth = `${fabric_canvas_wrapper.clientWidth}px`;
+			// upper_canvas.style.maxWidth = `${fabric_canvas_wrapper.clientWidth}px`;
+			// lower_canvas.style.maxHeight = `${
+			// 	fabric_canvas_wrapper.clientWidth / ratio
+			// }px`;
+			// upper_canvas.style.maxHeight = `${
+			// 	fabric_canvas_wrapper.clientWidth / ratio
+			// }px`;
+			// canvas_container.style.maxHeight = `${
+			// 	fabric_canvas_wrapper.clientWidth / ratio
+			// }px`;
+			// canvas_container.style.maxWidth = `${fabric_canvas_wrapper.clientWidth}px`;
+		}
+		resizeCanvas();
+		window.onresize = resizeCanvas;
+		//_________________END
+
+						var template_name = '<%= config.name+config.projectID || "unnaned" %>'
+
+			//console.log(totalWidth, "hhh")
+
+			//---------------------> Redo & Undo handled by history.js <----------------------------
+
+		clearcan = function clearcan() {
+			canvas.clear().renderAll();
+			window.HistoryManager?.clear();
+			newleft = 0;
+		}
+		
+	</script>
+	<script defer src="../scripts/custom/search.js"></script>
+	<script type="module" src="../scripts/custom/analytics.js"></script>
+	<script defer src="../scripts/custom/navigation.js"></script>
+	
+	<!-- App Entry -->
+	<script type="module" src="../scripts/app.js"></script>
+
+	<!-- Logic Modules -->
+	<script defer src="../scripts/custom/objectsController.js"></script>
+	<script defer src="../scripts/custom/uploadimage.js"></script>
+	<script defer src="../scripts/custom/textcharacter.js"></script>
+	<script defer src="../scripts/custom/elements.js"></script>
+	<script defer src="../scripts/custom/stickers.js"></script>
+	<script defer src="../scripts/custom/background.js"></script>
+	<script defer src="../scripts/custom/create_project.js"></script>
+	<script defer src="../scripts/custom/quick_text_edit.js"></script>
+	<script defer src="../scripts/custom/quick_images.js"></script>
+	<script defer src="../scripts/custom/layer.js"></script>
+	<script defer src="../scripts/custom/clipPath.js"></script>
+	<script defer src="../scripts/custom/persistence.js"></script>
+    <script defer src="../scripts/custom/zoomPanCanvas.js"></script>
+
+	<!-- UI Components (Previously in partials) -->
+	<script type="module" src="../scripts/custom/templates.js"></script>
+	<script type="module" src="../scripts/custom/premium.js"></script>
+	<script type="module" src="../scripts/custom/home.js"></script>
+	<script type="module" src="../scripts/custom/profile.js"></script>
+	<script defer src="../scripts/custom/categories.js"></script>
+	<script defer src="../scripts/custom/favorites.js"></script>
+	<script defer src="../scripts/custom/onboarding.js"></script>
+
+	<script>
+		document.addEventListener("DOMContentLoaded", () => {
+			// Initialize Persistence
+			window.editorPersistence = new EditorPersistence(canvas);
+			console.log("Persistence initialized.", window.editorPersistence);
+			
+			// Optional: Auto-restore on start if not loading a fresh template
+			const urlParams = new URLSearchParams(window.location.search);
+			if (!urlParams.get('templateId') && !urlParams.get('projectID')) {
+				// Wait 6 seconds before restoring to allow UI data fetching to complete
+				setTimeout(() => {
+					window.editorPersistence.restoreSession().then(restored => {
+						if (restored) {
+							console.log("Previous session restored automatically after delay.");
+						}
+					});
+				}, 6000);
+			}
+		});
+	</script>
+
+	<% if(app == 'main'){ %>
+		<script defer src="../scripts/custom/image_config.js"></script>
+		<script defer src="../scripts/custom/shape_config.js"></script>
+		<script defer src="../scripts/custom/text_config.js"></script>
+	<% } %>
+
+
+	<!-- <script src= "js/jquery.min.js"></script>
+	<script src= "js/FileSaver.min.js"></script>
+	<script src= "js/canvas-toBlob.js"></script>
+	<script src= "js/fontfaceobserver.js"></script>
+	<!-- <script src="./js/hammer.min.js"></script> -->
+</body>
+</html>

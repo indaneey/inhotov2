@@ -1,0 +1,2 @@
+
+// fabric.Canvas.prototype.toJSON = fabric.Canvas.prototype.toJSON(['lockMovementX', 'lockMovementY', 'lockRotation', 'lockScalingX', 'lockScalingY', 'lockUniScaling', 'selectable', 'perPixelTargetFind', 'allowTouchScrolling', 'clipData', 'fromSVG', 'maxTextChars', 'isEditable', 'indaneey'])

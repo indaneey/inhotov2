@@ -1,0 +1,130 @@
+<div class="templates">
+  <div class="templates-container">
+    <div class="templateHeader">
+      <div class="backButton btn">
+        <i class="fas fa-arrow-left"></i>
+      </div>
+      <div class="category-title">
+        <h3>Popular</h3>
+      </div>
+    </div>
+
+    <div class="searchBar">
+      <input type="text" placeholder="Search templates..." />
+      <i class="mdi mdi-magnify"></i>
+    </div>
+
+    <!-- <div class="tags">
+          <span class="tag">Tag1</span>
+          <span class="tag">Tag2</span>
+          <span class="tag">Tag3</span>
+      </div> -->
+
+    <div class="userModified-section">
+      <div class="createYourOwnTemplate">
+        <i class="mdi mdi-plus"></i>
+        <h3>Blank template</h3>
+      </div>
+    </div>
+    <div class="templatesWrapper">
+      <div class="templatesItems">
+        <!-- <div class="template">
+                  <img src="../assets/Balewa.png" alt="wedding">
+                  <label>Wedding</label>
+              </div>
+              <div class="template">
+                  <img src="../assets/AnotherTemplate.png" alt="birthday">
+                  <label>Birthday</label>
+              </div> -->
+      </div>
+      <div class="templatesLoading"></div>
+      
+      <!-- Load More Button -->
+      <div class="load-more-container" id="loadMoreContainer" style="display: none;">
+        <button class="load-more-btn" id="loadMoreBtn">
+          <i class="fas fa-plus-circle"></i>
+          <span>Load More Templates</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Back to Top Button -->
+    <button class="back-to-top-btn" id="backToTopBtn" style="display: none;">
+      <i class="fas fa-arrow-up"></i>
+    </button>
+
+  </div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <a href="#" data-page="homepage">
+      <i class="fas fa-home"></i>
+      <span>Home</span>
+    </a>
+    <a href="#" data-page="categories">
+      <i class="fas fa-th-large"></i>
+      <span>Categories</span>
+    </a>
+    <a href="#" data-page="favorites">
+      <i class="fas fa-heart"></i>
+      <span>Favorites</span>
+    </a>
+    <a href="#" data-page="profile">
+      <i class="fas fa-user"></i>
+      <span>My Account</span>
+    </a>
+  </div>
+</div>
+
+<style>
+  .load-more-container {
+    display: flex;
+    justify-content: center;
+    padding: 20px;
+    width: 100%;
+  }
+  
+  .load-more-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 28px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border: none;
+    border-radius: 25px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+    transition: all 0.3s ease;
+  }
+  
+  .load-more-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+  }
+  
+  .load-more-btn:active {
+    transform: translateY(0);
+  }
+  
+  .load-more-btn:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+    transform: none;
+  }
+  
+  .load-more-btn i {
+    font-size: 16px;
+  }
+  
+  .load-more-btn .fa-spinner {
+    animation: spin 1s linear infinite;
+  }
+  
+  @keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+</style>
